@@ -1,5 +1,5 @@
 // 离线缓存：改了页面后把版本号加一，手机下次联网打开时会更新
-const V = 'tingxian-v1', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const V = 'tingxian-v2', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
