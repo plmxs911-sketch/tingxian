@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>听弦吉他练耳</title>
+<meta name="claude:search" content="吉他练耳小软件，手机和电脑都能用。听吉他声音答题，有空弦、指板找音、音程、和弦色彩、和弦进行、调弦听差六种练习，各三档难度，答完在指板上显示位置，并记录正确率和薄弱项。红色琴身配深色指板的界面。Guitar ear training app, interval and chord quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d93a2b"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="听弦"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1110);--ink:light-dark(#231413,#fbeeea);--soft:light-dark(#6b5552,#c9aea8);--line:light-dark(#dccfcc,#523a36);--body:light-dark(#d93a2b,#8f2218);--deep:light-dark(#b32a1d,#6d170f);--ok:light-dark(#08736b,#4fd0c3);--okbg:light-dark(#d6f3ef,#0d4540);--no:light-dark(#efe5e3,#3a2826);--wood:#38211d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+button,.cell{-webkit-tap-highlight-color:transparent}button:active{filter:brightness(.8)}#board .cell:active{fill:#ffffff88}
+button{font:inherit;color:inherit;min-height:44px;border:0;background:none;cursor:pointer;touch-action:manipulation;border-radius:10px;padding:6px 14px}
+:focus-visible{outline:3px solid #fff;outline-offset:-4px;box-shadow:0 0 0 2px #231413}
+[hidden]{display:none!important}
+.in{max-width:1000px;margin:auto;padding-inline:16px}
+#stage{background:var(--body);color:#fff;padding-top:env(safe-area-inset-top,0px);padding-bottom:16px}body{-webkit-user-select:none;user-select:none}
+header{display:flex;align-items:center;justify-content:space-between;padding-block:10px}
+h1{font-size:24px;font-weight:900;line-height:1.1;margin:0}
+nav button{font-weight:600}nav button[aria-current=page]{background:var(--deep)}
+#modes{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+#modes button{flex:none;font-weight:600;padding-inline:12px}
+#modes button[aria-pressed=true]{background:#fff;color:#231413}
+#sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding-block:8px}
+#levels button{padding-inline:10px;border-radius:0;border-bottom:3px solid transparent}
+#levels button[aria-pressed=true]{border-color:#fff;font-weight:600}
+#dots{display:flex;gap:5px}#dots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center}
+#dots .y{background:#fff}#dots .n::after{content:"";width:8px;height:2px;background:#fff;rotate:45deg}
+#msg{min-height:56px;padding-block:4px 10px;margin:0}#msg b{display:block;font-size:20px;line-height:1.3}
+#board{display:block;width:100%;height:252px;border-radius:8px;background:var(--wood);user-select:none}
+#board .cell{fill:transparent;cursor:pointer}#board .cell:hover{fill:#ffffff22}#board .cell:focus-visible{outline:none;fill:#ffffff55}
+@keyframes buzz{from{transform:translateY(-1.6px)}to{transform:translateY(1.6px)}}
+#board .ring{animation:buzz .05s linear 16 alternate}
+#act{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}
+#act button{flex:1 1 130px;font-weight:600;min-height:52px;background:var(--deep)}
+#act .main{background:#fff;color:#231413}
+main{padding-block:18px calc(32px + env(safe-area-inset-bottom,0px))}
+#ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+#ans.wide{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#ans button{border:1.5px solid var(--line);font-weight:600;min-height:58px;line-height:1.3;padding:6px 8px}
+#ans small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+#ans button:hover:enabled{border-color:var(--ink)}
+#ans button:disabled{cursor:default;color:inherit}
+#ans .y{background:var(--okbg);border-color:var(--ok)}#ans .n{background:var(--no);text-decoration:line-through}
+#ans :focus-visible,main :focus-visible{outline-color:var(--ink);box-shadow:none}
+.note{color:var(--soft);font-size:14px;margin:14px 0 0;max-width:60ch}
+label{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px}input{width:20px;height:20px;accent-color:var(--body)}
+h2{font-size:22px;font-weight:900;line-height:1.2;margin:28px 0 8px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.big b{display:block;font-size:clamp(32px,9vw,52px);line-height:1.1;font-weight:900}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;border-top:1px solid var(--line);padding-block:8px}
+.row button,#again{background:var(--body);color:#fff;font-weight:600}
+.row .soft{color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:reduce){#board .ring{animation:none}}
+</style></head><body>
+<div id="stage"><div class="in">
+<header><h1>听弦</h1><nav><button id="navP">练习</button><button id="navS">进度</button></nav></header>
+<div id="quiz">
+<div id="modes"></div>
+<div id="sub"><div id="levels"></div><div id="dots" role="img"></div></div>
+<p id="msg" aria-live="polite"></p>
+<svg id="board" role="group" aria-label="吉他指板"></svg>
+<div id="act"><button id="play" class="main">播放</button><button id="mine" hidden>听我选的</button><button id="next" hidden>下一题</button></div>
+</div></div></div>
+<main class="in">
+<div id="quiz2"><div id="ans"></div><div id="sum" hidden></div>
+<label><input type="checkbox" id="auto">答对后自动下一题</label>
+<p class="note">没声音时：调高音量，iPhone 关掉静音拨片。戴耳机听得更准。电脑上空格重听，数字键作答，回车下一题。</p><p class="note" id="off" aria-live="polite">正在准备离线使用…</p></div>
+<div id="stats" hidden></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n);
+const OPEN=[0,64,59,55,50,45,40],NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],nm=m=>NAMES[m%12];
+const place=m=>{for(let s=1;s<7;s++)if(m>=OPEN[s]&&m-OPEN[s]<6)return[s,m-OPEN[s]]};
+
+/* ---------- 声音：拨弦合成 ---------- */
+let ctx,bus,group;const cache={};
+function boot(){
+  if(!ctx){
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const lo=ctx.createBiquadFilter(),mid=ctx.createBiquadFilter(),comp=ctx.createDynamicsCompressor();
+    lo.type='peaking';lo.frequency.value=110;lo.gain.value=4;lo.Q.value=1;
+    mid.type='peaking';mid.frequency.value=230;mid.gain.value=3;mid.Q.value=1.2;
+    lo.connect(mid).connect(comp).connect(ctx.destination);bus=lo;
+  }
+  if(ctx.state!=='running')ctx.resume();
+}
+function pluck(midi,sr){
+  const f=440*2**((midi-69)/12),len=Math.floor(sr*3.2),out=new Float32Array(len);
+  const s=f<200?.5:.35,P=sr/f-s;let N=Math.floor(P),d=P-N;if(d<.1){N--;d++}
+  const c=(1-d)/(1+d),rho=.001**(1/(f*(f<200?6:4.5))),line=new Float32Array(N);
+  let lp=0,mean=0;for(let i=0;i<N;i++){lp+=.55*(Math.random()*2-1-lp);line[i]=lp}
+  const pick=Math.max(1,Math.round(N*.18)),src=line.slice();
+  for(let i=0;i<N;i++){line[i]=src[i]-.8*src[(i-pick+N)%N];mean+=line[i]/N}
+  let peak=0;for(let i=0;i<N;i++){line[i]-=mean;peak=Math.max(peak,Math.abs(line[i]))}
+  let p=0,x1=0,ax=0,ay=0;
+  for(let i=0;i<len;i++){
+    const x=line[p];out[i]=x/peak;
+    const l=rho*((1-s)*x+s*x1);x1=x;
+    const y=c*l+ax-c*ay;ax=l;ay=y;line[p]=y;if(++p===N)p=0;
+  }
+  const fade=sr*.3;for(let i=0;i<fade;i++)out[len-1-i]*=i/fade;
+  return out;
+}
+const SR=44100,raw={},wave=m=>raw[m]||(raw[m]=pluck(m,SR));
+function buf(m){if(!cache[m]){const a=wave(m);cache[m]=ctx.createBuffer(1,a.length,SR);cache[m].getChannelData(0).set(a)}return cache[m]}
+// 空闲时提前算好所有音，点播放不用等
+{let m=40;const warm=()=>{wave(m);if(++m<76)setTimeout(warm,25)};setTimeout(warm,200)}
+let timers=[];
+function hush(){timers.forEach(clearTimeout);timers=[];if(group){const g=group,t=ctx.currentTime;g.gain.setTargetAtTime(0,t,.02);setTimeout(()=>g.disconnect(),200);group=null}}
+// ev: [{m:midi,t:秒,c:音分,v:音量,to:止音时间}]
+function sound(ev){
+  boot();hush();group=ctx.createGain();group.connect(bus);
+  ev.forEach(e=>buf(e.m));const t0=ctx.currentTime+.06;
+  ev.forEach(e=>{const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=buf(e.m);n.playbackRate.value=2**((e.c||0)/1200);
+    g.gain.value=e.v||.6;n.connect(g).connect(group);n.start(t0+e.t);if(e.to)g.gain.setTargetAtTime(0,t0+e.to,.03)});
+}
+const strum=(fr,t,up,to)=>{const r=[];fr.forEach((f,i)=>{if(f!==null)r.push({m:OPEN[6-i]+f+(up||0),t:t+r.length*.022,v:.3,to})});return r};
+const chordDots=fr=>fr.flatMap((f,i)=>f===null?[]:[{s:6-i,f,t:nm(OPEN[6-i]+f)}]);
+
+/* ---------- 题库 ---------- */
+const IV=['','小二度','大二度','小三度','大三度','纯四度','三全音','纯五度','小六度','大六度','小七度','大七度','纯八度'];
+const SONG={1:'像《大白鲨》配乐',2:'像《两只老虎》前两个音',3:'像《绿袖子》开头',4:'像《圣者的行进》开头',5:'像《友谊地久天长》开头',6:'紧张、悬着',7:'像《小星星》“一闪一闪”中间那一跳',8:'大跳，带点忧伤',9:'像《My Bonnie》开头',10:'很想往下落回去',11:'离八度只差半步，很尖',12:'像《彩虹之上》开头，同一个音高了一层'};
+const X=null,CH={
+ maj:['大三和弦','明亮、稳定',[0,2,2,1,0,0],[X,0,2,2,2,0]],min:['小三和弦','暗、柔和',[0,2,2,0,0,0],[X,0,2,2,1,0]],
+ dom:['属七和弦','布鲁斯味，想解决',[0,2,0,1,0,0],[X,0,2,0,2,0]],m7:['小七和弦','暗但松弛',[0,2,0,0,0,0],[X,0,2,0,1,0]],
+ M7:['大七和弦','明亮又朦胧',[0,2,1,1,0,0],[X,0,2,1,2,0]],s4:['挂四和弦','悬着，等着落下',[0,2,2,2,0,0],[X,0,2,2,3,0]],
+ s2:['挂二和弦','空旷、清亮',X,[X,0,2,2,0,0]],dim:['减三和弦','紧缩、不安',X,[X,0,1,2,1,X]],aug:['增三和弦','向外撑开、怪异',X,[X,0,3,2,2,X]]};
+const SH={C:[X,3,2,0,1,0],Dm:[X,X,0,2,3,1],Em:[0,2,2,0,0,0],F:[1,3,3,2,1,1],G:[3,2,0,0,0,3],Am:[X,0,2,2,1,0]};
+const PR={a:['1–4–5–1','C F G C'],b:['1–5–6m–4','C G Am F'],c:['6m–4–1–5','Am F C G'],d:['1–6m–4–5','C Am F G'],e:['4–5–3m–6m','F G Em Am'],f:['1–6m–2m–5','C Am Dm G'],g:['2m–5–1–6m','Dm G C Am'],h:['1–5–6m–3m','C G Am Em']};
+const str=['','1 弦','2 弦','3 弦','4 弦','5 弦','6 弦'];
+const MODES={
+ open:{name:'空弦',levels:['三根弦','六根弦','不给参考音'],items:l=>l?[6,5,4,3,2,1]:[6,4,1],
+  ask:l=>['这是第几弦？',l==1?'先响 5 弦 A 作参考，再响要猜的弦':'只响一根空弦'],seed:l=>({ref:l==1}),
+  lab:k=>[str[k],nm(OPEN[k])],ev:(k,c)=>c.ref?[{m:45,t:0,to:1.1},{m:OPEN[k],t:1.3}]:[{m:OPEN[k],t:0}],
+  show:k=>[{s:k,f:0,t:nm(OPEN[k])}]},
+ find:{name:'指板找音',tap:1,levels:['一根弦 0–3 品','一根弦 0–5 品','全指板'],
+  items:l=>l==2?[...Array(30)].map((_,i)=>40+i):[...Array(l?6:4)].map((_,i)=>i),
+  ask:(l,c)=>['第二个音在哪？',l==2?'先响 5 弦空弦 A，再响目标音，点指板作答':`先响 ${str[c.s]}空弦，再响目标音，点亮起的那根弦作答`],
+  seed:l=>l==2?{s:0}:{s:1+rnd(6)},
+  lab:(k,c)=>{const p=c.s?[+c.s,k]:place(k);return[nm(OPEN[p[0]]+p[1]),`${str[p[0]]} ${p[1]?p[1]+' 品':'空弦'}`]},
+  ev:(k,c)=>[{m:c.s?OPEN[c.s]:45,t:0,to:1},{m:c.s?OPEN[c.s]+k:k,t:1.2}],
+  show:(k,c)=>c.s?[{s:c.s,f:k,t:nm(OPEN[c.s]+k)}]:[1,2,3,4,5,6].filter(s=>k>=OPEN[s]&&k-OPEN[s]<6).map(s=>({s,f:k-OPEN[s],t:nm(k)}))},
+ iv:{name:'音程',levels:['三种，上行','五种，上行','全部，混合'],items:l=>[[4,7,12],[3,4,5,7,12],[1,2,3,4,5,6,7,8,9,10,11,12]][l],
+  ask:(l,c)=>['两个音相距多远？',['从低到高响两个音','从高到低响两个音','两个音同时响'][c.d]],
+  seed:l=>{const d=l==2?rnd(3):0;return{d,r:d==1?52+rnd(18):45+rnd(13)}},
+  lab:k=>[IV[k],k+' 个半音'],tip:(k,c)=>c.d?'':SONG[k],
+  ev:(k,c)=>[{m:c.r,t:0,to:c.d==2?0:1},{m:c.r+(c.d==1?-k:k),t:c.d==2?0:.9}],
+  show:(k,c)=>[c.r,c.r+(c.d==1?-k:k)].map(m=>{const p=place(m);return{s:p[0],f:p[1],t:nm(m)}})},
+ ch:{name:'和弦色彩',levels:['大与小','加七和弦','全部九种'],items:l=>[['maj','min'],['maj','min','dom','m7','M7'],Object.keys(CH)][l],
+  ask:()=>['这个和弦是什么性质？','先分解，再一起扫下来'],seed:l=>({a:l==2||rnd(2),r:rnd(6)}),lab:k=>[CH[k][0],CH[k][1]],
+  fr:(k,c)=>(c.a?CH[k][3]:CH[k][2]).map(f=>f===X?X:f+c.r),
+  ev:(k,c)=>{const f=MODES.ch.fr(k,c),a=strum(f,0,0,1.75).map((e,i)=>({...e,t:i*.26,v:.45}));return[...a,...strum(f,1.8)]},
+  show:(k,c)=>chordDots(MODES.ch.fr(k,c))},
+ pr:{name:'和弦进行',wide:1,levels:['三种','六种','八种，随机换调'],items:l=>[...'abcdefgh'].slice(0,[3,6,8][l]),
+  ask:()=>['这是哪个进行？','四个和弦，盯住最低的那个音'],seed:l=>({up:l==2?rnd(5):0}),lab:k=>[PR[k][0],PR[k][1].replace(/ /g,' · ')],
+  tip:(k,c)=>c.up?`按 C 调指法，变调夹夹 ${c.up} 品`:'C 调',
+  ev:(k,c)=>PR[k][1].split(' ').flatMap((n,i)=>[...strum(SH[n],i*1.2,c.up,i<3?i*1.2+1.18:0),...(i<3?strum(SH[n],i*1.2+.6,c.up,i*1.2+1.18).map(e=>({...e,v:.18})):[])]),
+  step:1.2,show:(k,c,i)=>chordDots(SH[PR[k][1].split(' ')[i||0]])},
+ tune:{name:'调弦听差',levels:['差 35 音分','差 20 音分','差 10 音分'],items:()=>[-1,0,1],
+  ask:(l,c)=>['第二声准不准？',`${str[c.s]}：第一声是标准音，第二声可能偏了`],seed:l=>({s:1+rnd(6),c:[35,20,10][l]}),
+  lab:k=>[['偏低','准','偏高'][k+1],['要拧紧','不用动','要放松'][k+1]],
+  ev:(k,c)=>[{m:OPEN[c.s],t:0,to:1.5},{m:OPEN[c.s],t:1.7,c:k*c.c}],show:(k,c)=>[{s:c.s,f:0,t:nm(OPEN[c.s])}]}};
+
+/* ---------- 存档：只存在本机浏览器 ---------- */
+const KEY='tingxian1';let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign({dev:'d'+Math.random().toString(36).slice(2,12),mode:'iv',lv:{},auto:true,days:{},items:{},round:[],miss:[]},S||{});
+if(!MODES[S.mode])S.mode='iv';
+let syncMsg='进度保存在这台设备上';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const total=k=>{const o={};[S].forEach(d=>Object.entries(d[k]||{}).forEach(([i,[a,b]])=>{const v=o[i]||(o[i]=[0,0]);v[0]+=+a||0;v[1]+=+b||0}));return o};
+const dkey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- 指板 ---------- */
+let last={};
+function board(dots=[],ring=[],bad=null){
+  last={dots,ring,bad};
+  const svg=$('board'),W=svg.clientWidth||600,H=M.tap?330:252,top=M.tap?24:16,gap=M.tap?52:39,y=s=>top+(s-1)*gap+4;
+  svg.style.height=H+'px';const fs=dots.concat(bad||[]).map(d=>d.f),base=Math.max(0,...fs)>5?Math.min(...fs.filter(f=>f>0)):0;
+  const nut=base?0:Math.max(46,W*.1),cw=(W-nut)/(base?6:5),cx=f=>base?(f-base+.5)*cw:f?nut+(f-.5)*cw:nut/2;
+  let h=base?'':`<rect width="${nut}" height="${H}" fill="#241310"/><rect x="${nut-7}" width="7" height="${H}" fill="#f3e9da"/>`;
+  for(let i=base?0:1;i<(base?6:6);i++){
+    const f=base+i,x=cx(f);h+=`<rect x="${x+cw/2-2}" width="3" height="${H}" fill="#b9b2ad"/>`;
+    if([3,5,7,9].includes(f))h+=`<circle cx="${x}" cy="${top+2.5*gap+4}" r="8" fill="#e9dfd6" opacity=".45"/>`;
+    h+=`<text x="${x}" y="${H-5}" fill="#d9c7c0" font-size="13" text-anchor="middle">${f} 品</text>`;
+  }
+  const only=M.tap&&!done&&Q.c.s;
+  for(let s=1;s<7;s++)h+=`<rect class="${ring.includes(s)?'ring':''}" y="${y(s)-(s*.35+.6)}" width="${W}" height="${s*.7+1.2}" fill="${s>3?'#d6b98a':'#e8e6e3'}" opacity="${only&&only!=s?.3:1}"/>`;
+  if(only)h+=`<rect y="${y(only)-17}" width="${W}" height="34" fill="#fff" opacity=".16"/>`;
+  const dot=(d,fill,ink)=>`<circle cx="${cx(d.f)}" cy="${y(d.s)}" r="16" fill="${fill}" stroke="#241310" stroke-width="2"/><text x="${cx(d.f)}" y="${y(d.s)+5}" font-size="14" font-weight="700" text-anchor="middle" fill="${ink}">${d.t}</text>`;
+  h+=dots.map(d=>dot(d,'#7fe3d6','#0c2b28')).join('');if(bad)h+=dot({...bad,t:'✕'},'#fff','#231413');
+  if(M.tap&&!done&&!over())for(let s=1;s<7;s++)for(let f=0;f<6;f++){
+    if(only&&(only!=s||f>(lv()?5:3)))continue;
+    h+=`<rect class="cell" role="button" tabindex="0" data-s="${s}" data-f="${f}" aria-label="${str[s]}${f?f+'品':'空弦'}" x="${f?nut+(f-1)*cw:0}" y="${y(s)-gap/2}" width="${f?cw:nut}" height="${gap}"/>`}
+  svg.innerHTML=h;
+}
+const ro=new ResizeObserver(()=>board(last.dots,[],last.bad));
+
+/* ---------- 出题与作答 ---------- */
+let M,Q,done=false,picked=null,heard=false,autoT=0;
+const lv=()=>S.lv[S.mode]||0,over=()=>S.round.length>=10&&!done;
+function choose(items){
+  const w=items.map(k=>{const r=S.items[S.mode+'|'+k];return(r&&r[0]>1?1+4*(1-r[1]/r[0]):1.5)*(Q&&Q.k===k&&items.length>2?.25:1)});
+  let x=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<w.length;i++)if((x-=w[i])<=0)return items[i];return items[0];
+}
+function fresh(auto){
+  clearTimeout(autoT);if(group)hush();M=MODES[S.mode];done=false;picked=null;heard=false;
+  Q={k:choose(M.items(lv())),c:M.seed(lv())};draw();if(auto&&!over())listen();
+}
+function run(k,reveal){
+  try{sound(M.ev(k,Q.c))}catch(e){$('msg').textContent='这个浏览器放不出声音，请换 Chrome、Edge 或 Safari 打开。';return}
+  if(reveal)(M.step?[0,1,2,3]:[0]).forEach(i=>timers.push(setTimeout(()=>{const d=M.show(k,Q.c,i);board(d,d.map(x=>x.s))},i*(M.step||0)*1000+60)));
+}
+function listen(){heard=true;$('play').textContent='再听一遍';run(Q.k,done)}
+function answer(k,pos){
+  if(done||over())return;if(!heard){listen();return}
+  done=true;picked=k;const ok=k===Q.k,id=S.mode+'|'+Q.k,t=dkey();
+  [[S.items,id],[S.days,t]].forEach(([o,i])=>{const v=o[i]||(o[i]=[0,0]);v[0]++;if(ok)v[1]++});
+  S.round.push(ok?1:0);if(!ok)S.miss.push(M.lab(Q.k,Q.c).join(' '));save();
+  if(!ok)hush();draw(pos);
+  if(ok&&S.auto&&S.round.length<10)autoT=setTimeout(()=>fresh(true),M.step?2200:1500);
+}
+function advance(){if(S.round.length>=10){done=false;clearTimeout(autoT);draw()}else fresh(true)}
+function restart(play){S.round=[];S.miss=[];save();fresh(play)}
+function draw(pos){
+  const l=lv(),end=over();
+  $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}" aria-pressed="${k===S.mode}">${m.name}</button>`).join('');
+  $('levels').innerHTML=M.levels.map((n,i)=>`<button data-l="${i}" aria-pressed="${i===l}">${n}</button>`).join('');
+  $('dots').innerHTML=[...Array(10)].map((_,i)=>`<i class="${S.round[i]===1?'y':S.round[i]===0?'n':''}"></i>`).join('');
+  $('dots').setAttribute('aria-label',`本组 10 题，已答 ${S.round.length} 题，对 ${S.round.filter(Boolean).length} 题`);
+  const ok=picked===Q.k,L=M.lab(Q.k,Q.c),tip=M.tip&&M.tip(Q.k,Q.c),a=M.ask(l,Q.c);
+  $('msg').innerHTML=end?'<b>这组练完了</b>':done?`<b>${ok?'对，':'不对，应该是'}${L[0]}</b>${L[1]}${tip?'，'+tip:''}`:`<b>${a[0]}</b>${a[1]}`;
+  $('play').textContent=heard?'再听一遍':'播放';
+  $('act').hidden=end;$('mine').hidden=!done||ok;$('next').hidden=!done;$('next').textContent=S.round.length>=10?'看本组结果':'下一题';
+  $('ans').hidden=end||!!M.tap;$('ans').className=M.wide?'wide':'';
+  $('ans').innerHTML=M.items(l).map((k,i)=>{const b=M.lab(k,Q.c);return`<button data-i="${i}" ${done?'disabled':''} class="${done&&k===Q.k?'y':done&&k===picked?'n':''}">${b[0]}<small>${b[1]}</small></button>`}).join('');
+  $('sum').hidden=!end;
+  if(end){const n=S.round.filter(Boolean).length;
+    $('sum').innerHTML=`<div class="big"><div><b>${n}/10</b>答对</div></div><p>${n>=9?(l<2?'很稳，可以试试下一档。':'这一档已经很稳了。'):n>=6?'不错，再练一组巩固。':'先慢下来，每题多听两遍再选。'}${S.miss.length?'<br>答错的：'+[...new Set(S.miss)].join('、'):''}</p><button id="again">再来一组</button>`}
+  if(done&&!end){const d=M.show(Q.k,Q.c,0);board(d,ok?d.map(x=>x.s):[],ok?null:pos)}else board();
+}
+
+/* ---------- 进度 ---------- */
+function stats(){
+  const D=total('days'),I=total('items'),t=D[dkey()]||[0,0];let run=0,b=D[dkey()]?0:1;while(D[dkey(b)]){run++;b++}
+  const all=Object.values(D).reduce((a,v)=>a+v[0],0),pc=v=>Math.round(v[1]/v[0]*100)+'%';
+  const by=Object.entries(MODES).map(([k,m])=>[k,m,Object.entries(I).filter(([i])=>i.startsWith(k+'|')).reduce((a,[,v])=>[a[0]+v[0],a[1]+v[1]],[0,0])]);
+  const names={iv:k=>IV[k],ch:k=>CH[k]&&CH[k][0],pr:k=>PR[k]&&PR[k][0],open:k=>str[k]+'空弦',tune:k=>['偏低','准','偏高'][+k+1]};
+  const weak=Object.entries(I).map(([i,v])=>[...i.split('|'),v]).filter(([m,k,v])=>names[m]&&names[m](k)&&v[0]>=3&&v[1]/v[0]<.8).sort((a,b)=>a[2][1]/a[2][0]-b[2][1]/b[2][0]).slice(0,5);
+  $('stats').innerHTML=`<div class="big"><div><b>${t[0]}</b>今天答题</div><div><b>${run}</b>连续天数</div><div><b>${all}</b>累计答题</div></div>
+  <h2>各项正确率</h2>${by.map(([k,m,v])=>`<div class="row"><b>${m.name}</b><span class="soft">${v[0]?`${pc(v)}，${v[0]} 题`:'还没练过'}</span><button data-go="${k}">去练</button></div>`).join('')}
+  <h2>最容易听错的</h2>${weak.length?weak.map(([m,k,v])=>`<div class="row"><b>${names[m](k)}</b><span class="soft">${MODES[m].name}，${pc(v)}</span><button data-go="${m}">去练</button></div>`).join('')+'<p class="note">这些题会自动出得更多。</p>':'<p class="note">同一个音练满 3 次、正确率低于 80% 时会列在这里，之后也会自动多出。</p>'}
+  <p class="note">${syncMsg}</p>`;
+}
+function view(){const s=location.hash==='#progress';$('quiz').hidden=$('quiz2').hidden=s;$('stats').hidden=!s;
+  [['navP',!s],['navS',s]].forEach(([i,c])=>c?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current'));if(s){clearTimeout(autoT);if(group)hush();stats()}else if(done&&picked===Q.k&&S.round.length<10)fresh()}
+
+/* ---------- 事件 ---------- */
+const go=m=>{S.mode=m;restart(true)};
+$('navP').onclick=()=>{location.hash='practice'};$('navS').onclick=()=>{location.hash='progress'};addEventListener('hashchange',view);
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b){go(b.dataset.m);$('modes').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'})}};
+$('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.lv[S.mode]=+b.dataset.l;restart(true)}};
+$('play').onclick=()=>{clearTimeout(autoT);listen()};$('mine').onclick=()=>run(picked,true);$('next').onclick=advance;
+$('ans').onclick=e=>{const b=e.target.closest('[data-i]');if(b)answer(M.items(lv())[+b.dataset.i])};
+const tap=e=>{const c=e.target.closest('.cell');if(!c)return;const s=+c.dataset.s,f=+c.dataset.f;answer(Q.c.s?f:OPEN[s]+f,{s,f})};
+$('board').onclick=tap;$('sum').onclick=e=>{if(e.target.id==='again')restart(true)};
+$('stats').onclick=e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);location.hash='practice'}};
+$('auto').checked=S.auto;$('auto').onchange=e=>{S.auto=e.target.checked;if(!S.auto)clearTimeout(autoT);save()};
+addEventListener('keydown',e=>{
+  if(!$('stats').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target.closest&&e.target.closest('.cell')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(e);return}
+  if(e.target.closest&&e.target.closest('button,input'))if(e.key==='Enter'||e.key===' ')return;
+  if(over())return;
+  if(e.key===' '){e.preventDefault();clearTimeout(autoT);listen()}
+  else if(e.key==='Enter'&&done)advance();
+  else if(/^[1-9]$/.test(e.key)&&!M.tap){const k=M.items(lv())[e.key-1];if(k!==undefined)answer(k)}
+});
+fresh();ro.observe($('board'));view();
+/* ---------- 离线 ---------- */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='离线已就绪，没网也能练。'})
+    .catch(()=>{$('off').textContent='离线还没准备好，请联网后重新打开一次。'});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}else $('off').textContent='这个浏览器不支持离线使用，请用 Safari 或 Chrome 打开。';
+}
+</script></body></html>
